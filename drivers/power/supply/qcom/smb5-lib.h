@@ -184,12 +184,11 @@ enum print_reason {
 #define TAPER_SLOWDECREASE_FCC_UA		50000
 #define TAPER_IBAT_TRH_HYS_UA			50000
 /*
- * Floor for the six-pin soft taper. This build caps the profile FCC and
- * the step table at 6000mA, so the floor is set to the same value: the
- * taper never votes below the requested current, and the CP taper / CV
- * loop handle the real end of charge.
+ * Floor for the six-pin soft taper. With the stock alioth step table the
+ * top step is 3536mA, so the taper stops just below it and the CP taper /
+ * CV loop handle the real end of charge.
  */
-#define MIN_TAPER_FCC_THR_UA			6000000
+#define MIN_TAPER_FCC_THR_UA			3500000
 #define SECOND_FFC_TERM_CURRENT_DIFF		98
 
 #define STEP_CHG_DELAYED_MONITOR_MS			10000
