@@ -344,6 +344,7 @@ struct qpnp_flash_led {
 	bool				trigger_lmh;
 	bool				trigger_chgr;
 	bool				torch_current_update;
+	bool				fault_irq_masked;
 };
 
 static int thermal_derate_slow_table[] = {
@@ -1592,6 +1593,12 @@ static int qpnp_flash_led_module_enable(struct flash_switch_data *snode)
 	int rc = 0;
 
 	if (led->enable == 0) {
+		if (led->fault_irq_masked &&
+				led->pdata->led_fault_irq >= 0) {
+			led->fault_irq_masked = false;
+			enable_irq(led->pdata->led_fault_irq);
+		}
+
 		rc = qpnp_flash_led_masked_write(led,
 				FLASH_LED_REG_MOD_CTRL(led->base),
 				FLASH_LED_MOD_CTRL_MASK, FLASH_LED_MOD_ENABLE);
@@ -2028,6 +2035,20 @@ static irqreturn_t qpnp_flash_led_irq_handler(int irq, void *_led)
 
 		if (led_status2 & FLASH_LED_VPH_DROOP_FAULT_MASK)
 			pr_warn_ratelimited("led vph_droop fault detected!\n");
+
+		/*
+		 * The fault bits stay latched in hardware, so the edge-triggered
+		 * fault IRQ re-fires about once a second until the module is
+		 * cycled. Mask it after the first report and re-arm it on the
+		 * next enable so a real fault is still detected.
+		 */
+		if ((led_status1 ||
+				(led_status2 & FLASH_LED_VPH_DROOP_FAULT_MASK)) &&
+				led->pdata->led_fault_irq >= 0 &&
+				!led->fault_irq_masked) {
+			disable_irq_nosync(led->pdata->led_fault_irq);
+			led->fault_irq_masked = true;
+		}
 	}
 
 	pr_debug("irq handled, irq_type=%x, irq_status=%x\n", irq_type,
