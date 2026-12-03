@@ -13,11 +13,11 @@
  * nominal-capacity word set to 7555mAh (0x1D83). All charge,
  * JEITA and step-charge limits are capped for this cell:
  *
- *   max-voltage-uv            4450000  (test: +20mV over cell label)
+ *   max-voltage-uv            4500000  (test: +70mV over cell label)
  *   fastchg-current-ma        6000     (fast-charge, ~0.79C)
- *   fg-cc-cv-threshold-mv     4410
- *   fg-ffc-cc-cv-threshold-mv 4430
- *   jeita-fv-ranges           4450000 / 4400000
+ *   fg-cc-cv-threshold-mv     4480
+ *   fg-ffc-cc-cv-threshold-mv 4500
+ *   jeita-fv-ranges           4500000 / 4100000
  *   jeita-fcc-ranges          max 6000000
  *
  * The node/battery-type name is bm71_7555mah (selected by
@@ -27,7 +27,7 @@
 
 qcom,bm71_7555mah {
 	qcom,profile-revision = <24>;
-	qcom,max-voltage-uv = <4460000>;
+	qcom,max-voltage-uv = <4500000>;
 	qcom,fastchg-current-ma = <6000>;
 	qcom,jeita-fcc-ranges = <(-100)  0   442000
 				1  50  884000
@@ -39,7 +39,7 @@ qcom,bm71_7555mah {
 				1   50   4450000
 				51  100   4450000
 				101 150   4450000
-				151 480   4460000
+				151 480   4500000
 				481 580   4100000>;
 	qcom,jeita-too-hot = <580>;
 	qcom,jeita-too-cold = <(-100)>;
@@ -48,8 +48,8 @@ qcom,bm71_7555mah {
 	qcom,use-bq-pump;
 	mi,six-pin-battery;
 	qcom,ffc-term-current-ma = <(-755)>;
-	qcom,fg-cc-cv-threshold-mv = <4440>;
-	qcom,fg-ffc-cc-cv-threshold-mv = <4470>;
+	qcom,fg-cc-cv-threshold-mv = <4480>;
+	qcom,fg-ffc-cc-cv-threshold-mv = <4500>;
 	qcom,nom-batt-capacity-mah = <7555>;
 	qcom,batt-id-kohm = <100>;
 	qcom,battery-beta = <4250>;
